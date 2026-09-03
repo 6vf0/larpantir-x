@@ -22428,6 +22428,7 @@ condition3 = function(p486, _, _, _)
 	local v1743 = RemoteEvent
 	RemoteEvent = nil
 	local v1744 = nil
+	local v1744CacheRetryAt = 0
 
 	local function f746()
 		if v1744 then
@@ -22473,18 +22474,28 @@ condition3 = function(p486, _, _, _)
 		local t949 = f746()
 		local v1752 = v1738.getInputData()
 		if not v1752 then
-			-- FIX: a queued block must not become permanently unserviceable while
-			-- InputClient rebuilds its control-function cache after a reset.
-			pcall(function()
-				v1738.cache()
-			end)
+			local v1752Now = os.clock()
+			-- FIX: cache() walks getgc; retry at a bounded rate while InputClient rebuilds.
+			if v1744CacheRetryAt <= v1752Now then
+				v1744CacheRetryAt = v1752Now + 0.5
+				pcall(function()
+					v1738.cache()
+				end)
+			end
 			v1752 = v1738.getInputData()
 			if not v1752 then
-				if next(t948) ~= nil and not (t949 and t949.hblock()) then
-					t947.empty()
-					if v1747:HasEffect("Blocking") then
-						FireServer3(v1751)
+				if t949 and t949.hblock() then
+					return t947.empty()
+				end
+				-- Preserve unexpired requests. A late Blocking effect is still paired with
+				-- Unblock once its request expires, even if InputClient remains unavailable.
+				for key75, t950 in next, t948 do
+					if t950.dt and t950.dt <= v1752Now - t950.start then
+						t947.stop(key75) -- FIX: stop is keyed through dot-call syntax; colon would pass t947 instead of the queue key.
 					end
+				end
+				if v1747:HasEffect("Blocking") and next(t948) == nil then
+					FireServer3(v1751)
 				end
 				return
 			end
@@ -23528,9 +23539,12 @@ condition3 = function(p489, _, _, _)
 				Q = V
 			end
 			if Q and Z.expectToggleValue("EnableAutoDefense") and Z.expectToggleValue("BlockInput") then
-				local s = O()
-				if (Q == d or Q == s or Q == V) and s and M(s.shouldBlockM1) == "function" and s.shouldBlockM1() then
-					C.warn("Attack input suppressed \226\128\148 BlockInput mode active.") -- FIX: LeftClick, CriticalClick, FeintClick, and OffhandAttack are attack remotes, not mantras
+				local defense = O()
+				local attackInput = (B._rcLC and h == B._rcLC) or
+					(B._rcCC and h == B._rcCC) or
+					(B._rcOA and h == B._rcOA)
+				if attackInput and defense and M(defense.shouldBlockM1) == "function" and defense.shouldBlockM1() then
+					C.warn("Attack input suppressed \226\128\148 BlockInput mode active.") -- FIX: suppress only attack remotes; FeintClick must pass so Auto Feint can cancel our swing.
 					return
 				end
 			end
@@ -24967,7 +24981,11 @@ condition3 = function(p515, _, _, _)
 			end
 		end
 		local v1981
-		v1981 = huge9 == math.huge and nil or huge9
+		if huge9 == math.huge then
+			v1981 = nil -- FIX: Lua's "condition and nil or value" idiom falls through to value; no pending task must stay nil.
+		else
+			v1981 = huge9
+		end
 		v1966 = v1981
 		v1967 = v1972
 		v1968 = v1973
@@ -25030,9 +25048,42 @@ condition3 = function(p515, _, _, _)
 		return v1986
 	end
 
+	local function f812SpamSafeTask()
+		local v1987 = os.clock()
+		local huge9 = math.huge
+		local v1988, v1989
+		for _, t990 in next, t979 do
+			local entity = t990 and t990.entity
+			local trackLive = true
+			if t990 and t990.__type == "Animation" then
+				trackLive = t990.track and t990.track.IsPlaying
+			end
+			if entity and entity.Parent and trackLive and t990.tasks then
+				for _, t991 in next, t990.tasks do
+					local action = t991 and t991.blockInputAction
+					if action and action.hitbox and t991.thread and t991.createdAt and type(t991.delay) == "function" and coroutine.status(t991.thread) ~= "dead" then
+						local v1990, v1991 = pcall(t991.when, t991)
+						if v1990 and type(v1991) == "number" and v1987 - 0.03 <= v1991 and v1991 <= v1987 + 0.35 and v1991 < huge9 and f811(t990, action, v1991) then
+							huge9 = v1991
+							v1988 = t990
+							v1989 = t991
+						end
+					end
+				end
+			end
+		end
+		if huge9 == math.huge then
+			return nil
+		end
+		return huge9, v1988, v1989
+	end
+
 	local v1987 = nil
 	local v1988 = 0.06
-	local v1988SpamSafeWindow = 0.35 -- FIX: Spam-Safe only blocks a confirmed hit in this near-term window, so animation floods cannot indefinitely lock M1.
+	local v1994SpamSafeMaxBlock = 0.25 -- FIX: fail open after a short continuous hold; animation spam cannot trap M1.
+	local v1994SpamSafeRelease = 0.12
+	local v1994SpamSafeStartedAt = 0
+	local v1994SpamSafeBypassUntil = 0
 	local v2020 = false
 	local Dynamic = "Dynamic"
 	local v2021 = 8
@@ -25040,14 +25091,22 @@ condition3 = function(p515, _, _, _)
 
 	local function f812(key77)
 		if not v2020 then
+			v1994SpamSafeStartedAt = 0
 			return false
 		end
 		if not t1001[key77] then
+			v1994SpamSafeStartedAt = 0
 			return false
 		end
+		local blockInputMode = Dynamic
 		local action, t990, v1989
-		v1989, t990, action = f810()
+		if blockInputMode == "Spam-Safe" then
+			v1989, t990, action = f812SpamSafeTask()
+		else
+			v1989, t990, action = f810()
+		end
 		if not v1989 then
+			v1994SpamSafeStartedAt = 0
 			return false
 		end
 		local v1990 = os.clock()
@@ -25061,22 +25120,24 @@ condition3 = function(p515, _, _, _)
 		if action then
 			action = action.action
 		end
-		local blockInputMode = Dynamic
 		if blockInputMode == "Spam-Safe" then
-			-- FIX: Only a primary, live task with a real hitbox may suppress M1 here.
-			-- Prediction/punishment/auto-feint tasks and animation spam have no .action,
-			-- so this deliberately fails open instead of trapping the player in input block.
-			if not (t990Task and action and action.hitbox and t990 and t990.entity and t990.entity.Parent) then
+			local spamSafeAction = t990Task and t990Task.blockInputAction
+			if not (spamSafeAction and f811(t990, spamSafeAction, v1989)) then
+				v1994SpamSafeStartedAt = 0
 				return false
 			end
-			local v1990a, v1990b = pcall(t990Task.when, t990Task)
-			if not v1990a or type(v1990b) ~= "number" then
+			if v1990 < v1994SpamSafeBypassUntil then
 				return false
 			end
-			if v1990b < v1990 - 0.03 or v1990 + v1988SpamSafeWindow < v1990b then
+			if v1994SpamSafeStartedAt == 0 then
+				v1994SpamSafeStartedAt = v1990
+			end
+			if v1994SpamSafeMaxBlock <= v1990 - v1994SpamSafeStartedAt then
+				v1994SpamSafeStartedAt = 0
+				v1994SpamSafeBypassUntil = v1990 + v1994SpamSafeRelease
 				return false
 			end
-			return f811(t990, action, v1990b)
+			return true
 		end
 		local v1991
 		if blockInputMode == "Custom" then
@@ -25367,6 +25428,10 @@ condition3 = function(p515, _, _, _)
 			Dynamic2 = "Dynamic"
 		end
 		Dynamic = Dynamic2
+		if Dynamic ~= "Spam-Safe" then
+			v1994SpamSafeStartedAt = 0
+			v1994SpamSafeBypassUntil = 0
+		end
 		local v2028 = v1944.expectOptionValue("BlockInputRange")
 		if type(v2028) ~= "number" then
 			v2028 = 0.4
@@ -69254,7 +69319,7 @@ condition3 = function(p629, _, _, _)
 				return o - V - d.sdelay() - b
 			end, M.punishable, M.after, h.handle, h, M, B, os.clock())
 			K.timing = M
-			K.action = B -- FIX: Block Input needs the scheduled action's hitbox to reject animation-only task spam.
+			K.blockInputAction = B -- FIX: reserved for Spam-Safe; keep .action exclusive to Auto Feint task handling.
 			if M.forced or M.duih then
 				K.forced = true
 			end
@@ -94364,6 +94429,7 @@ f46(v18, condition3)
 v18 = "Features/Game/SeaOptimizer"
 
 condition3 = function(p1477, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE)) -- FIX: Sea Optimizer runs in the visual/update path and must remain outside the VM.
 	local t4899 = {}
 	local v5068 = p1477("Utility/Configuration")
 	local v5069 = p1477("Utility/Logger")
