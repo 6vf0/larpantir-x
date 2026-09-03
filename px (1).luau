@@ -2041,7 +2041,7 @@ condition3 = function(f47, _, _, _)
 				lx_post()
 			end,
 			Blacklist = function()
-				LPH_ATTRIBUTES(ENCRYPT("LUAPROT", "LUAPROT"), LP_VMIFY)
+				LPH_ATTRIBUTES(ENCRYPT("LUAPROT", "LUAPROT"))
 				LP_BLACKLIST("blacklisted by LX anti-tamper")
 			end,
 		}
@@ -4366,6 +4366,7 @@ f46(v18, condition3)
 v18 = "GUI/Library"
 
 condition3 = function(p58, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local function f64(p59)
 		local v386, condition37
 		condition37, v386 = pcall(p58, p59)
@@ -13381,6 +13382,7 @@ f46(v18, condition3)
 v18 = "Utility/CoreGuiManager"
 
 condition3 = function()
+	LPH_ATTRIBUTES(VM(NONE))
 	local t745 = {}
 	local t746 = {}
 
@@ -82038,6 +82040,7 @@ f46(v18, condition3)
 v18 = "Utility/PlayerGuiDispatcher"
 
 condition3 = function()
+	LPH_ATTRIBUTES(VM(NONE))
 	local t4558 = {}
 	local players49 = game:GetService("Players")
 	local t4559 = {}
@@ -83280,6 +83283,7 @@ f46(v18, condition3)
 v18 = "Features/Visuals/Visuals"
 
 condition3 = function(p1199, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local v4228 = p1199("Features/Visuals/Objects/BoneAltarESP")
 	local v4229 = p1199("Features/Visuals/Objects/ChestESP")
 	local v4230 = p1199("Utility/Configuration")
@@ -85572,6 +85576,7 @@ f46(v18, condition3)
 v18 = "Features/Visuals/Objects/PlayerESP"
 
 condition3 = function(p1236, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local v4412 = p1236("Utility/Configuration")
 	local v4413 = p1236("GUI/DrawingLib")
 	local v4414 = p1236("Features/Visuals/Objects/EntityESP")
@@ -85821,6 +85826,7 @@ f46(v18, condition3)
 v18 = "Features/Visuals/Objects/EntityESP"
 
 condition3 = function(p1246, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local v4423 = p1246("Utility/Configuration")
 	local v4424 = p1246("GUI/DrawingLib")
 	local v4425 = p1246("Utility/Maid")
@@ -86728,6 +86734,7 @@ f46(v18, condition3)
 v18 = "GUI/DrawingLib"
 
 condition3 = function(...)
+	LPH_ATTRIBUTES(VM(NONE))
 	local f1380 = nil
 	local t4679 = {}
 	local textService2 = game:GetService("TextService")
@@ -87805,6 +87812,7 @@ f46(v18, condition3)
 v18 = "Features/Visuals/Objects/PartESP"
 
 condition3 = function(p1321, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local v4585 = p1321("Features/Visuals/Objects/InstanceESP")
 	local _ = setmetatable
 	local t4708 = { __index = v4585 }
@@ -87840,6 +87848,7 @@ f46(v18, condition3)
 v18 = "Features/Visuals/Objects/InstanceESP"
 
 condition3 = function(p1325, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local v4588 = p1325("Utility/Configuration")
 	local v4589 = p1325("GUI/DrawingLib")
 	local v4590 = p1325("Utility/Maid")
@@ -88108,6 +88117,7 @@ f46(v18, condition3)
 v18 = "Features/Visuals/Objects/ObeliskESP"
 
 condition3 = function(p1333, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local v4615 = p1333("Utility/Configuration")
 	local v4616 = p1333("Features/Visuals/Objects/ModelESP")
 	local _ = setmetatable
@@ -88145,6 +88155,7 @@ f46(v18, condition3)
 v18 = "Features/Visuals/Objects/ModelESP"
 
 condition3 = function(p1337, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local v4618 = p1337("Features/Visuals/Objects/InstanceESP")
 	local _ = setmetatable
 	local t4718 = { __index = v4618 }
@@ -88180,6 +88191,7 @@ f46(v18, condition3)
 v18 = "Features/Visuals/Objects/MobESP"
 
 condition3 = function(p1341, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local v4621 = p1341("Features/Visuals/Objects/EntityESP")
 	local _ = setmetatable
 	local t4719 = { __index = v4621 }
@@ -88271,6 +88283,7 @@ f46(v18, condition3)
 v18 = "Features/Visuals/Group"
 
 condition3 = function(p1352, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local v4629 = p1352("Utility/Configuration")
 	local v4630 = p1352("Utility/Logger")
 	local v4631 = p1352("Utility/ReferencedMap")
@@ -88600,6 +88613,7 @@ f46(v18, condition3)
 v18 = "Features/Visuals/Objects/FilteredESP"
 
 condition3 = function(p1366, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local v4651 = p1366("Utility/Configuration")
 	local t4728 = {}
 	t4728.__index = t4728
@@ -88669,6 +88683,7 @@ f46(v18, condition3)
 v18 = "Features/Visuals/Objects/ChestESP"
 
 condition3 = function(p1371, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local v4655 = p1371("Utility/Configuration")
 	local v4656 = p1371("Features/Visuals/Objects/ModelESP")
 	local v4657 = p1371("Features/Visuals/Objects/PartESP")
@@ -88710,6 +88725,7 @@ f46(v18, condition3)
 v18 = "Features/Visuals/Objects/BoneAltarESP"
 
 condition3 = function(p1375, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local v4660 = p1375("Utility/Configuration")
 	local v4661 = p1375("Features/Visuals/Objects/ModelESP")
 	local _ = setmetatable
@@ -93473,10 +93489,10 @@ condition3 = function(p1462, _, _, _)
 		local pcall19 = pcall
 
 		local function f1669()
-			pcall19.Volume = 0
+			soundService2.Volume = 0
 		end
 
-		f1668(f1669)
+		pcall19(f1669)
 
 		local function f1670(p1466)
 			if not (p1466:IsA("Sound") or p1466:IsA("AudioPlayer")) then
@@ -93506,7 +93522,7 @@ condition3 = function(p1462, _, _, _)
 		end
 		local _ = next
 		local v5030, v5031
-		v5031, v5030 = pcall:GetDescendants()
+		v5031, v5030 = soundService2:GetDescendants()
 		while true do
 			local v5032
 			v5030, v5032 = next(v5031, v5030)
@@ -97593,6 +97609,7 @@ v18 = "Menu"
 local v5362 = "0144"
 
 condition3 = function(p1563, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local t5030 = {}
 	local v5363 = p1563("Menu/CombatTab")
 	local v5364 = p1563("Utility/Configuration")
@@ -98202,6 +98219,7 @@ f46(v18, condition3)
 v18 = "Menu/VisualsTab"
 
 condition3 = function(p1573, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local v5419 = p1573("Features/Visuals/Objects/BuilderData")
 	local v5420 = p1573("Utility/Configuration")
 	local v5421 = p1573("Utility/JSON")
@@ -98988,6 +99006,7 @@ f46(v18, condition3)
 v18 = "Features/Visuals/Objects/BuilderData"
 
 condition3 = function(p1603, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local v5496 = p1603("Features/Visuals/Objects/AttributeData")
 	local v5497 = p1603("Utility/Configuration")
 	local v5498 = p1603("Features/Visuals/Objects/DeepwokenData")
@@ -99141,6 +99160,7 @@ f46(v18, condition3)
 v18 = "Features/Visuals/Objects/DeepwokenData"
 
 condition3 = function()
+	LPH_ATTRIBUTES(VM(NONE))
 	local t5178 = {}
 	t5178.__index = t5178
 
@@ -99200,6 +99220,7 @@ f46(v18, condition3)
 v18 = "Features/Visuals/Objects/AttributeData"
 
 condition3 = function()
+	LPH_ATTRIBUTES(VM(NONE))
 	local t5180 = {}
 	t5180.__index = t5180
 
@@ -99297,6 +99318,7 @@ f46(v18, condition3)
 v18 = "GUI/ThemeManager"
 
 condition3 = function(...)
+	LPH_ATTRIBUTES(VM(NONE))
 	local httpService8 = game:GetService("HttpService")
 	local t5181 = {
 		Folder = "LarpantirX/Themes",
@@ -100013,6 +100035,7 @@ f46(v18, condition3)
 v18 = "GUI/SaveManager"
 
 condition3 = function()
+	LPH_ATTRIBUTES(VM(NONE))
 	local httpService9 = game:GetService("HttpService")
 
 	local function f1864(p1646)
@@ -100508,6 +100531,7 @@ f46(v18, condition3)
 v18 = "Menu/LarpantirXTab"
 
 condition3 = function(p1667, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local t5250 = {}
 	local v5620 = p1667("GUI/Library")
 	local v5621 = p1667("Utility/Logger")
@@ -101163,6 +101187,7 @@ f46(v18, condition3)
 v18 = "GUI/ThemeEditor"
 
 condition3 = function()
+	LPH_ATTRIBUTES(VM(NONE))
 	local httpService10 = game:GetService("HttpService")
 	game:GetService("TweenService")
 	local userInputService9 = game:GetService("UserInputService")
@@ -103806,6 +103831,7 @@ f46(v18, condition3)
 v18 = "Menu/GameTab"
 
 condition3 = function(p1743, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local t5487 = {}
 	local v5812 = p1743("Menu/ExploitTab")
 	local v5813 = p1743("Features/Combat/AutoAssassinate")
@@ -106025,7 +106051,6 @@ condition3 = function(p1771, _, _, _)
 	local t5723 = {}
 
 	local function f2121()
-		t5721 = os.clock()
 		local v5929 = v5921.expectOptionValue("PlayerProximityRange")
 		if not v5929 then
 			v5929 = 1000
@@ -106223,16 +106248,16 @@ condition3 = function(p1771, _, _, _)
 		t5719 = workspace.DescendantRemoving:Connect(f2131)
 
 		local function f2132()
-			f2121()
-			if not (v5927 and v5926) then
-				t5716.stop()
-				return
-			end
 			local v5951 = os.clock()
 			if v5951 - v5923 < v5947 then
 				return
 			end
 			v5923 = v5951
+			f2121()
+			if not (v5927 and v5926) then
+				t5716.stop()
+				return
+			end
 			local Character64 = players75.LocalPlayer.Character
 			if not Character64 then
 				return
@@ -106569,6 +106594,7 @@ f46(v18, condition3)
 v18 = "Menu/ExploitTab"
 
 condition3 = function(p1781, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local t5737 = {}
 	local v5986 = p1781("Features/Game/Teleport")
 	local t5738 = {}
@@ -106865,6 +106891,7 @@ f46(v18, condition3)
 v18 = "Menu/FunTab"
 
 condition3 = function(p1793, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local t5779 = {}
 	local v5999 = p1793("Menu/ExploitTab")
 	p1793("GUI/Library")
@@ -107110,6 +107137,7 @@ f46(v18, condition3)
 v18 = "Menu/CombatTab"
 
 condition3 = function(p1803, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local t5793 = {}
 	local v6026 = p1803("Game/AEConfigManager")
 	local v6027 = p1803("Utility/Configuration")
@@ -108481,6 +108509,7 @@ f46(v18, condition3)
 v18 = "Menu/Objects/ThrownBuilderSection"
 
 condition3 = function(p1823, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE))
 	local v6109 = p1823("Utility/Logger")
 	local v6110 = p1823("Game/Timings/ThrownTiming")
 	local _ = setmetatable
@@ -108592,6 +108621,7 @@ f46(v18, condition3)
 v18 = "Utility/LoadingScreen"
 
 condition3 = function()
+	LPH_ATTRIBUTES(VM(NONE))
 	local function f2255()
 		local t5954 = {}
 		local tweenService7 = game:GetService("TweenService")
@@ -108805,6 +108835,7 @@ f46(v18, condition3)
 v18 = "Utility/TermsOfService"
 
 condition3 = function()
+	LPH_ATTRIBUTES(VM(NONE))
 	local function f2270()
 		local v6128 = "LarpantirX/tos_accepted.txt"
 		local v6129 = "LarpantirX/tos_music.mp3"
