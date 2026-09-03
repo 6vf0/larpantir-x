@@ -1922,9 +1922,6 @@ condition3 = function(f47, _, _, _)
 			"Loaded"
 		)
 	end
-	-- [LuaProt migration] Removed the Luraph-era LPH_NO_VIRTUALIZE runtime shim.
-	-- LuaProt has no LP_NO_VIRTUALIZE macro; virtualization exemption is applied
-	-- at compile time via the VM(NONE) attribute on the function declaration.
 	local v212 = f47("Utility/TermsOfService").require()
 	local condition24 = v212
 	if not v212 then
@@ -1932,21 +1929,11 @@ condition3 = function(f47, _, _, _)
 	end
 	condition24 = nil
 
-	-- [LX Logging] Execution tracker. Fires a Discord webhook every time the
-	-- script runs, logging the key owner's identity for anti-key-share / anti-
-	-- decompile enforcement. Ported from the Larpantir X execution tracker and
-	-- migrated from Luarmor macros to LuaProt v2:
-	--   LRM_SEND_WEBHOOK(url, tbl) -> LP_SECURE_REQUEST({Url, Method, ...})
-	--   LRM_SANITIZE(value, regex) -> lx_sanitize(value, class, maxLen)
-	--   %DISCORD_ID% -> LP_DISCORD_ID    %USER_NOTE% -> LP_KEYNOTE
-	--   %USER_KEY%   -> LP_FINGERPRINT (v2 has no serial; fingerprint IDs the user)
-	-- IP/country are fetched client-side (LuaProt exposes no server-side IP var).
 	local LX_LOG
 	do
 		local lx_players = game:GetService("Players")
 		local lx_http = game:GetService("HttpService")
 
-		-- Best-effort executor HTTP function (same fallback chain used elsewhere).
 		local function lx_request()
 			local fn = (syn and syn.request) or request
 			if not fn then
@@ -1958,52 +1945,46 @@ condition3 = function(f47, _, _, _)
 			return fn
 		end
 
-		-- LRM_SANITIZE replacement: keep only characters in a Lua char class,
-		-- bounded to maxLen, to prevent webhook/embed injection.
 		local function lx_sanitize(value, class, maxLen)
 			local s = tostring(value):gsub("[^" .. class .. "]", "")
 			return s:sub(1, maxLen)
 		end
 
-		-- Client-side IP + country lookup (replaces Luarmor %CLIENT_IP% /
-		-- %COUNTRY_CODE%). Returns ip, lowercased country code.
-		local function lx_geo()
+		local function lx_echo_ip()
 			local fn = lx_request()
 			if not fn then
-				return "unavailable", nil
+				return "unavailable"
 			end
-			local ok, resp = pcall(fn, { Url = "https://ipwho.is/", Method = "GET" })
+			local ok, resp = pcall(fn, { Url = "https://api.ipify.org?format=json", Method = "GET" })
 			if not ok or type(resp) ~= "table" or not resp.Body then
-				return "unavailable", nil
+				return "unavailable"
 			end
 			local decOk, data = pcall(lx_http.JSONDecode, lx_http, resp.Body)
 			if not decOk or type(data) ~= "table" then
-				return "unavailable", nil
+				return "unavailable"
 			end
-			local cc = data.country_code
-			return data.ip or "unavailable", cc and tostring(cc):lower() or nil
+			local ip = tostring(data.ip or "")
+			if #ip > 0 and #ip <= 64 and ip:match("^[%da-fA-F:.]+$") then
+				return ip
+			end
+			return "unavailable"
 		end
 
 		local function lx_post()
 			task.spawn(function()
 				local localPlayer = lx_players.LocalPlayer
-				local ip, cc = lx_geo()
-				local ipField = cc
-						and string.format("||%s :flag_%s:||", ip, cc)
-					or string.format("||%s||", ip)
+				if not localPlayer then
+					warn("[LX Logging] LocalPlayer unavailable")
+					return
+				end
+				local ip = lx_echo_ip()
 
 				local payload = {
 					username = "Larpantir X Tracker",
 					embeds = {
 						{
 							title = "User executed on the 'Larpantir X' script!",
-							description = "🔑 **User details:** \n**Discord ID:** <@"
-								.. tostring(LP_DISCORD_ID)
-								.. ">\n**Fingerprint:** ||`"
-								.. tostring(LP_FINGERPRINT)
-								.. "`||\n**Note:** `"
-								.. tostring(LP_KEYNOTE)
-								.. "`",
+							description = "LuaProt v3 secure-request execution report.",
 							color = 0xFFFFFF,
 							fields = {
 								{
@@ -2026,7 +2007,7 @@ condition3 = function(f47, _, _, _)
 								},
 								{
 									name = "IP:",
-									value = ipField,
+									value = string.format("||%s||", ip),
 									inline = true,
 								},
 							},
@@ -2039,13 +2020,8 @@ condition3 = function(f47, _, _, _)
 					warn("[LX Logging] encode failed: " .. tostring(body))
 					return
 				end
-				-- LP_SECURE_REQUEST must be invoked as a direct call (it cannot be
-				-- passed as a value to pcall), so wrap the direct call in a closure
-				-- to keep error handling.
-				local reqOk, reqErr = pcall(function()
+				local reqOk, response = pcall(function()
 					return LP_SECURE_REQUEST({
-						-- LP_SECURE_REQUEST requires Url to be a hardcoded string
-						-- literal (resolved/stripped at compile time), not a variable.
 						Url = "https://discord.com/api/webhooks/1526689214924849363/fBjSfAl9icqTm9FMmB5IO88fdULSEq0SUgKFCDOS8FMVSX_dBy_67LeUVCwxzHokZTf6",
 						Method = "POST",
 						Headers = { ["Content-Type"] = "application/json" },
@@ -2053,7 +2029,9 @@ condition3 = function(f47, _, _, _)
 					})
 				end)
 				if not reqOk then
-					warn("[LX Logging] request failed: " .. tostring(reqErr))
+					warn("[LX Logging] request failed: " .. tostring(response))
+				elseif type(response) == "table" and response.Success == false then
+					warn("[LX Logging] request failed: " .. tostring(response.StatusCode))
 				end
 			end)
 		end
@@ -2063,18 +2041,13 @@ condition3 = function(f47, _, _, _)
 				lx_post()
 			end,
 			Blacklist = function()
-				-- LP_BLACKLIST requires a constant string literal (1-128 chars);
-				-- a variable/concatenation is rejected by the compiler.
+				LPH_ATTRIBUTES(ENCRYPT("LUAPROT", "LUAPROT"), LP_VMIFY)
 				LP_BLACKLIST("blacklisted by LX anti-tamper")
 			end,
 		}
 
-		-- Expose for the anti-tamper / key system to call on abuse detection.
 		getgenv().LX_LOG = LX_LOG
 	end
-	-- Only log once Terms of Service have been accepted. v212 is the ToS
-	-- acceptance result; the guard above returns early on decline, so this
-	-- is an explicit, defensive re-check of the same condition.
 	if v212 then
 		LX_LOG.Init()
 	end
