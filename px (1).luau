@@ -22470,11 +22470,25 @@ condition3 = function(p486, _, _, _)
 		if not v1751 then
 			return
 		end
+		local t949 = f746()
 		local v1752 = v1738.getInputData()
 		if not v1752 then
-			return
+			-- FIX: a queued block must not become permanently unserviceable while
+			-- InputClient rebuilds its control-function cache after a reset.
+			pcall(function()
+				v1738.cache()
+			end)
+			v1752 = v1738.getInputData()
+			if not v1752 then
+				if next(t948) ~= nil and not (t949 and t949.hblock()) then
+					t947.empty()
+					if v1747:HasEffect("Blocking") then
+						FireServer3(v1751)
+					end
+				end
+				return
+			end
 		end
-		local t949 = f746()
 		if t949 and t949.hblock() then
 			return (t947.empty())
 		end
@@ -22567,6 +22581,10 @@ condition3 = function(p486, _, _, _)
 		if t948[key73] then
 			return
 		end
+		if p487 == t947.BLOCK_TYPE_DEFLECT and
+			(v1763:HasEffect("MidAttack") or v1763:HasEffect("LightAttack")) then
+			return -- FIX: do not fire Block or mutate InputClient state for a deflect that cannot be queued
+		end
 		local FindEffect5 = v1763:FindEffect("M1Buffering")
 		if FindEffect5 then
 			FindEffect5:Remove()
@@ -22585,10 +22603,6 @@ condition3 = function(p486, _, _, _)
 				p487,
 				tostring(p488)
 			)
-		end
-		if p487 == t947.BLOCK_TYPE_DEFLECT and
-			(v1763:HasEffect("MidAttack") or v1763:HasEffect("LightAttack")) then
-			return
 		end
 		if p487 == t947.BLOCK_TYPE_DEFLECT and not p488 then
 			p488 = v1762
@@ -22635,6 +22649,7 @@ f46(v18, condition3)
 v18 = "Game/Hooking"
 
 condition3 = function(p489, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE)) -- FIX: No Fog and related client hooks must remain readable/non-virtualized.
 	local t952 = {}
 	local t953 = p489("Utility/Configuration")
 	local v1767 = p489("Game/Objects/DodgeOptions")
@@ -23514,12 +23529,8 @@ condition3 = function(p489, _, _, _)
 			end
 			if Q and Z.expectToggleValue("EnableAutoDefense") and Z.expectToggleValue("BlockInput") then
 				local s = O()
-				if Q == d and s and M(s.shouldBlockM1) == "function" and s.shouldBlockM1() then
-					C.warn("M1 suppressed \226\128\148 BlockInput mode active.")
-					return
-				end
-				if Q == V and s and M(s.shouldBlockMantra) == "function" and s.shouldBlockMantra() then
-					C.warn("Mantra suppressed \226\128\148 BlockInput mode active.")
+				if (Q == d or Q == s or Q == V) and s and M(s.shouldBlockM1) == "function" and s.shouldBlockM1() then
+					C.warn("Attack input suppressed \226\128\148 BlockInput mode active.") -- FIX: LeftClick, CriticalClick, FeintClick, and OffhandAttack are attack remotes, not mantras
 					return
 				end
 			end
@@ -25021,6 +25032,7 @@ condition3 = function(p515, _, _, _)
 
 	local v1987 = nil
 	local v1988 = 0.06
+	local v1988SpamSafeWindow = 0.35 -- FIX: Spam-Safe only blocks a confirmed hit in this near-term window, so animation floods cannot indefinitely lock M1.
 	local v2020 = false
 	local Dynamic = "Dynamic"
 	local v2021 = 8
@@ -25039,6 +25051,7 @@ condition3 = function(p515, _, _, _)
 			return false
 		end
 		local v1990 = os.clock()
+		local t990Task = action
 		local timing
 		if action then
 			timing = action.timing
@@ -25049,6 +25062,22 @@ condition3 = function(p515, _, _, _)
 			action = action.action
 		end
 		local blockInputMode = Dynamic
+		if blockInputMode == "Spam-Safe" then
+			-- FIX: Only a primary, live task with a real hitbox may suppress M1 here.
+			-- Prediction/punishment/auto-feint tasks and animation spam have no .action,
+			-- so this deliberately fails open instead of trapping the player in input block.
+			if not (t990Task and action and action.hitbox and t990 and t990.entity and t990.entity.Parent) then
+				return false
+			end
+			local v1990a, v1990b = pcall(t990Task.when, t990Task)
+			if not v1990a or type(v1990b) ~= "number" then
+				return false
+			end
+			if v1990b < v1990 - 0.03 or v1990 + v1988SpamSafeWindow < v1990b then
+				return false
+			end
+			return f811(t990, action, v1990b)
+		end
 		local v1991
 		if blockInputMode == "Custom" then
 			local blockInputRange = v2021
@@ -25339,8 +25368,10 @@ condition3 = function(p515, _, _, _)
 		end
 		Dynamic = Dynamic2
 		local v2028 = v1944.expectOptionValue("BlockInputRange")
-		if not v2028 then
+		if type(v2028) ~= "number" then
 			v2028 = 0.4
+		else
+			v2028 = math.clamp(v2028, 0.05, 2) -- FIX: saved-config corruption must not throw from the FireServer hook or exceed the UI contract
 		end
 		v2021 = v2028
 		local t1002 = v1944.expectOptionValue("BlockInputTarget")
@@ -69223,6 +69254,7 @@ condition3 = function(p629, _, _, _)
 				return o - V - d.sdelay() - b
 			end, M.punishable, M.after, h.handle, h, M, B, os.clock())
 			K.timing = M
+			K.action = B -- FIX: Block Input needs the scheduled action's hitbox to reject animation-only task spam.
 			if M.forced or M.duih then
 				K.forced = true
 			end
@@ -91543,6 +91575,7 @@ f46(v18, condition3)
 v18 = "Features/Game/Removal"
 
 condition3 = function(p1429, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE)) -- FIX: visual-removal toggles are performance-sensitive client code.
 	local v1
 	local t4823 = {}
 	local v4877 = p1429("Utility/Configuration")
@@ -93142,6 +93175,7 @@ f46(v18, condition3)
 v18 = "Features/Game/Optimizations"
 
 condition3 = function(p1462, _, _, _)
+	LPH_ATTRIBUTES(VM(NONE)) -- FIX: do not virtualize the per-frame game optimization path.
 	local t4865 = {}
 	local v5000 = p1462("Utility/Configuration")
 	local v5001 = p1462("Utility/Logger")
@@ -107986,8 +108020,11 @@ condition3 = function(p1803, _, _, _)
 			blockInputTarget:SetValue(t5889)
 		end
 		local AddDropdown35 = AddDependencyBox52.AddDropdown
-		local t5890 = { Text = "Block Input Mode" }
-		local t5891 = { "Custom", "Normal", "Dynamic" }
+		local t5890 = {
+			Text = "Block Input Mode",
+			Tooltip = "Spam-Safe only blocks M1 for a live, predicted hit within 0.35s. Use it if animation spam ever locks your attacks."
+		}
+		local t5891 = { "Custom", "Normal", "Dynamic", "Spam-Safe" }
 		t5890.Values = t5891
 		t5890.Default = "Dynamic"
 		local v6081 = AddDropdown35(AddDependencyBox52, "BlockInputMode", t5890)
