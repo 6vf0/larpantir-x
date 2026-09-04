@@ -1,3 +1,13 @@
+--[[
+    6/20/2026
+    LX.luau
+
+    Authors:
+        @pendant
+		@LightDW
+
+]]
+
 if not LPH_OBFUSCATED then
 	function LPH_ATTRIBUTES(...)
 	end
