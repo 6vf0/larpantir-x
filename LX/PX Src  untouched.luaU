@@ -1,3 +1,14 @@
+--[[
+    6/20/2026
+    Palantir X Bundled.lua
+
+    Authors:
+        @Belio (the biggest skid of deep comm after adam)
+
+]]
+
+
+
 if not (ce_like_loadstring_fn or l_fastload_enabled and is_from_loader) then
 	game:GetService("Players").LocalPlayer:Kick("[Luarmor]: Use the loadstring, do not run this directly")
 	wait(5)

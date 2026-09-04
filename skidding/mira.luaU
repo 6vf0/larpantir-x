@@ -3,8 +3,7 @@
     Mira.luau
 
     Authors:
-        @pinkcat (the biggest skid of deep comm after adam)
-
+        @pinkcat 
 ]]
 
 local MODULES = {}

@@ -1,3 +1,11 @@
+--[[
+    6/20/2026
+    AutoParryCentral.luau
+
+    Authors:
+        @Soggy
+
+]]
 -- Bundled by luabundle {"luaVersion":"5.1","version":"1.7.0"}
 local __bundle_require, __bundle_loaded, __bundle_register, __bundle_modules = (function(superRequire)
 	local loadingPlaceholder = {[{}] = true}
