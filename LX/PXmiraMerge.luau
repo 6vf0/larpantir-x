@@ -67471,6 +67471,79 @@ condition3 = function(p629, _, _, _)
 	local v2961 = CFrame.new()
 	local v2962 = v193
 	local v2963 = nil
+	local virtualInputManager = nil
+
+	local function simulateInput(actionType)
+		if not v2942.expectToggleValue("EnableSimulation") then
+			return
+		end
+
+		local environment = getfenv and getfenv() or _G
+		local function sendKey(keyCode, hold)
+			local keyPress = environment.keypress
+			local keyRelease = environment.keyrelease
+			if type(keyPress) == "function" and type(keyRelease) == "function" then
+				pcall(keyPress, keyCode)
+				task.delay(hold, function()
+					pcall(keyRelease, keyCode)
+				end)
+				return
+			end
+
+			if not virtualInputManager then
+				local ok, manager = pcall(Instance.new, "VirtualInputManager")
+				if not ok then
+					return
+				end
+				virtualInputManager = manager
+			end
+			pcall(function()
+				virtualInputManager:SendKeyEvent(true, keyCode, false, game)
+			end)
+			task.delay(hold, function()
+				pcall(function()
+					virtualInputManager:SendKeyEvent(false, keyCode, false, game)
+				end)
+			end)
+		end
+		local function sendRightClick(hold)
+			local mousePress = environment.mouse2press
+			local mouseRelease = environment.mouse2release
+			if type(mousePress) == "function" and type(mouseRelease) == "function" then
+				pcall(mousePress)
+				task.delay(hold, function()
+					pcall(mouseRelease)
+				end)
+				return
+			end
+
+			if not virtualInputManager then
+				local ok, manager = pcall(Instance.new, "VirtualInputManager")
+				if not ok then
+					return
+				end
+				virtualInputManager = manager
+			end
+			pcall(function()
+				virtualInputManager:SendMouseButtonEvent(0, 0, 1, true, game, false)
+			end)
+			task.delay(hold, function()
+				pcall(function()
+					virtualInputManager:SendMouseButtonEvent(0, 0, 1, false, game, false)
+				end)
+			end)
+		end
+
+		if actionType == v193 then
+			sendKey(0x46, 0.1)
+		elseif actionType == "Dodge" or actionType == "Forced Full Dodge" then
+			sendKey(0x51, 0.1)
+		elseif actionType == "Vent" then
+			sendKey(0x47, 0.1)
+		elseif actionType == "Feint" then
+			sendRightClick(0.05)
+		end
+	end
 
 	local function f872()
 		if v2963 then
@@ -68445,9 +68518,11 @@ condition3 = function(p629, _, _, _)
 				h:notify(Y, "Action 'Dodge' changed to 'Parry'")
 			end
 			if z == "Dodge" then
+				simulateInput("Dodge")
 				return V.dodge(Z)
 			end
 			if z == "Forced Full Dodge" then
+				simulateInput("Forced Full Dodge")
 				return V.dodge(Z)
 			end
 			if z == "End Block" then
@@ -68728,6 +68803,7 @@ condition3 = function(p629, _, _, _)
 			if B.cparry() then
 				if a.nfdb or not B.cdodge() or not O then
 					-- warn("[PXP] FIRING DEFLECT") -- TRACE
+					simulateInput(v193)
 					s.invoke(s.BLOCK_TYPE_DEFLECT, "Defender_Deflect", nil)
 					C(a, "Parry fired.")
 					if K.rollCancel and B.cdodge() then
@@ -68738,6 +68814,7 @@ condition3 = function(p629, _, _, _)
 							until Q:HasEffect("Parried") or os.clock() - O > 1
 							if Q:HasEffect("Parried") then
 								task.wait(K.rollCancelDelay)
+								simulateInput("Dodge")
 								M.dodge(S.new())
 							end
 						end)
@@ -68745,6 +68822,7 @@ condition3 = function(p629, _, _, _)
 					return
 				end
 				C(a, "Action type 'Parry' replaced to 'Dodge' type.")
+				simulateInput("Dodge")
 				return M.dodge(K)
 			end
 			local O = d()
@@ -68763,11 +68841,13 @@ condition3 = function(p629, _, _, _)
 			local J = B.cvent() and Z.expectToggleValue("VentFallback") and not a.nvfb and not a.rpue and h.__type ~= "Part"
 			local Y = B.cdodge() and Z.expectToggleValue("RollOnParryCooldown") and not a.ndfb
 			local function Z()
+				simulateInput("Dodge")
 				M.dodge(K)
 				C(a, "Action type 'Parry' fallback to 'Dodge' type.")
 				return true
 			end
 			local function F()
+				simulateInput("Vent")
 				M.vent()
 				C(a, "Action type 'Parry' fallback to 'Vent' type.")
 				return true
@@ -68775,6 +68855,7 @@ condition3 = function(p629, _, _, _)
 			local function c()
 				if X() then
 					if B.cdodge() and not Q:HasEffect("Action") and not Q:HasEffect("MobileAction") and not Q:HasEffect("Carried") and not Q:HasEffect("Pinned") and not Q:HasEffect("Knocked") then
+						simulateInput("Dodge")
 						M.dodge(K)
 						C(a, "Action type 'Block' switched to 'Dodge' \226\128\148 attacker behind us.")
 						return true
@@ -68788,11 +68869,13 @@ condition3 = function(p629, _, _, _)
 					s.stop("Defender_BlockFallback")
 					C(a, "Block cancelled \226\128\148 %s.", W)
 					if not k and B.cparry() then
+						simulateInput(v193)
 						s.invoke(s.BLOCK_TYPE_DEFLECT, "Defender_Deflect", nil)
 						C(a, "Switched to parry fallback.")
 						return
 					end
 					if B.cdodge() and not Q:HasEffect("Action") and not Q:HasEffect("MobileAction") and not Q:HasEffect("Carried") and not Q:HasEffect("Pinned") and not Q:HasEffect("Knocked") then
+						simulateInput("Dodge")
 						M.dodge(K)
 						C(a, "Switched to dodge fallback.")
 						return
@@ -68815,6 +68898,7 @@ condition3 = function(p629, _, _, _)
 						end
 						if B.cparry() then
 							s.stop("Defender_BlockFallback")
+							simulateInput(v193)
 							s.invoke(s.BLOCK_TYPE_DEFLECT, "Defender_Deflect", nil)
 							C(a, "Parry recovered during block \226\128\148 switching to parry.")
 							return
@@ -83514,6 +83598,7 @@ condition3 = function(p1199, _, _, _)
 	new9 = nil
 	new10 = false
 	local v4252 = 0
+	local v4253 = 0
 	local t4609 = {}
 	local t4610 = {
 		rare = Color3.fromRGB(145, 94, 95),
@@ -85047,8 +85132,17 @@ condition3 = function(p1199, _, _, _)
 		local Z = h[1]
 		local C = h[3]
 		local s = h[4]
+		local lastUpdate = 0
 		return function()
-			-- FIX: ESP is driven directly by Visuals_RenderStepped; do not apply the old refresh throttle.
+			local now = os.clock()
+			if C.expectToggleValue("ESPLimitUpdates") then
+				local refreshRate = tonumber(C.expectOptionValue("ESPRefreshRate")) or 60
+				refreshRate = math.clamp(refreshRate, 1, 144)
+				if now - lastUpdate < (1 / refreshRate) then
+					return
+				end
+			end
+			lastUpdate = now
 			for h, h in next, S do
 				h:update()
 			end
@@ -85540,6 +85634,16 @@ condition3 = function(p1199, _, _, _)
 		local Q = h[6]
 		local d = h[3]
 		return function()
+			local v4254 = os.clock()
+			local refreshRate = 60
+			if O.expectToggleValue("ESPLimitUpdates") then
+				refreshRate = tonumber(O.expectOptionValue("ESPRefreshRate")) or 60
+				refreshRate = math.clamp(refreshRate, 1, 144)
+			end
+			if v4254 - v4253 < (1 / refreshRate) then
+				return
+			end
+			v4253 = v4254
 			local h = os.clock()
 			d()
 			b()
@@ -85571,7 +85675,7 @@ condition3 = function(p1199, _, _, _)
 			h.updateVisuals = O
 		end
 	end)({[0]=c0,[1]=c1,[2]=c2,[3]=c3,[4]=c4,[5]=c5,[6]=c6,[7]=c7,[8]=c8})
-	end)(0, v4380, v4373, v4374, 0, 0, 0, f1323, v4230) -- FIX: ESP update/build is no longer frame-throttled
+	end)(0, v4380, v4373, v4374, 0, 0, 0, f1323, v4230) -- ESP update/build runs through the 60 FPS scheduler gate
 
 	function t4602.init(...)
 		local live10 = workspace:WaitForChild("Live")
@@ -85733,6 +85837,7 @@ condition3 = function(p1199, _, _, _)
 		v4247 = nil
 		v4248 = false
 		v4249 = nil
+		v4253 = 0
 		t4608 = {}
 		t4603:clean()
 		v4245:clean()
@@ -85820,6 +85925,7 @@ condition3 = function(p1236, _, _, _)
 		local Q = h[2]
 		local d = h[4]
 		return function(h)
+			local now = os.clock()
 			local M = s.LocalPlayer
 			local s = M.Character
 			local M = s and s:FindFirstChildOfClass("Humanoid")
@@ -85833,11 +85939,28 @@ condition3 = function(p1236, _, _, _)
 			local s = h.entity
 			local o = h.player
 			local a = h.identifier
-			local P = s:FindFirstChildOfClass("Humanoid")
+			if h._entityCache ~= s then
+				h._entityCache = s
+				h._humanoidCache = s:FindFirstChildOfClass("Humanoid")
+				h._rootCache = s:FindFirstChild("HumanoidRootPart")
+				h._valueCache = {}
+				h._valueCacheTime = 0
+				h._rodCount = 0
+				h._rodCountTime = 0
+			end
+			local P = h._humanoidCache
+			if not P or not P.Parent then
+				P = s:FindFirstChildOfClass("Humanoid")
+				h._humanoidCache = P
+			end
 			if not P then
 				return h:visible(false)
 			end
-			local K = s:FindFirstChild("HumanoidRootPart")
+			local K = h._rootCache
+			if not K or not K.Parent then
+				K = s:FindFirstChild("HumanoidRootPart")
+				h._rootCache = K
+			end
 			if not K then
 				return h:visible(false)
 			end
@@ -85861,28 +85984,43 @@ condition3 = function(p1236, _, _, _)
 			end
 			local x = h.fcontainer
 			local X = (B.Position - K.Position).Magnitude
+			if now < (h._metadataTime or 0) then
+				return
+			end
+			h._metadataTime = now + 0.1
 			if x and x.text then
 				h:utext(x, string.format("%s\n%iHP", D, math.ceil(E)))
 				x.text.Color = M
 				x.visible = O.idToggleValue(a, "ShowHealthComparison") and X <= 150
 			end
-			h._updateBar(h, a, "ArmorBar", h.abar, s:FindFirstChild("Armor"))
-			h._updateBar(h, a, "PostureBar", h.pbar, s:FindFirstChild("BreakMeter"))
-			h._updateBar(h, a, "BloodBar", h.bbar, s:FindFirstChild("Blood"))
-			h._updateBar(h, a, "TempoBar", h.tbar, s:FindFirstChild("Tempo"))
-			h._updateBar(h, a, "SanityBar", h.sbar, s:FindFirstChild("Sanity"))
+			if now >= h._valueCacheTime then
+				h._valueCacheTime = now + 0.25
+				for _, name in { "Armor", "BreakMeter", "Blood", "Tempo", "Sanity" } do
+					h._valueCache[name] = s:FindFirstChild(name)
+				end
+			end
+			local valueCache = h._valueCache
+			h._updateBar(h, a, "ArmorBar", h.abar, valueCache.Armor)
+			h._updateBar(h, a, "PostureBar", h.pbar, valueCache.BreakMeter)
+			h._updateBar(h, a, "BloodBar", h.bbar, valueCache.Blood)
+			h._updateBar(h, a, "TempoBar", h.tbar, valueCache.Tempo)
+			h._updateBar(h, a, "SanityBar", h.sbar, valueCache.Sanity)
 			local M = 9
 			local B = h.rbar
 			if B then
 				local K = O.idToggleValue(a, "RodBar")
 				B.visible = K
 				if K then
-					local K = 0
-					for D, D in next, s:GetChildren() do
-						if D.Name:find("MetalCombo", 1, true) and D:IsA("BasePart") then
-							K = K + 1
+					if now >= h._rodCountTime then
+						h._rodCountTime = now + 0.25
+						h._rodCount = 0
+						for _, child in next, s:GetChildren() do
+							if child.Name:find("MetalCombo", 1, true) and child:IsA("BasePart") then
+								h._rodCount = h._rodCount + 1
+							end
 						end
 					end
+					local K = h._rodCount
 					local D = math.clamp(K / M, 0, 1)
 					h.mbs(B, false, D)
 					local M = h.gb(B)
@@ -86322,15 +86460,15 @@ condition3 = function(p1246, _, _, _)
 		if not (p1255 and p1255.text) then
 			return
 		end
-		p1255.text.Text = p1256
-		p1255.text.Size = t4658.fontSize
-		p1255.text.Font = t4658.font
+		if p1255.text.Text ~= p1256 then p1255.text.Text = p1256 end
+		if p1255.text.Size ~= t4658.fontSize then p1255.text.Size = t4658.fontSize end
+		if p1255.text.Font ~= t4658.font then p1255.text.Font = t4658.font end
 		local t4663 = t4658.ids[p1254.identifier]
 		local text23 = p1255.text
 		t4663 = t4663 and t4663.color or Color3.new(1, 1, 1)
-		text23.Color = t4663
-		p1255.text.Outline = t4658.textOutline
-		p1255.text.OutlineColor = t4658.textOutlineColor
+		if text23.Color ~= t4663 then text23.Color = t4663 end
+		if p1255.text.Outline ~= t4658.textOutline then p1255.text.Outline = t4658.textOutline end
+		if p1255.text.OutlineColor ~= t4658.textOutlineColor then p1255.text.OutlineColor = t4658.textOutlineColor end
 	end
 
 	function t4657.gb(p1257)
@@ -86620,8 +86758,8 @@ condition3 = function(p1246, _, _, _)
 			local S = shared.LarpantirX_LP or C.LocalPlayer
 			local C = S and S.Character
 			local S = C and C:FindFirstChild("HumanoidRootPart")
-			local C = h.entity and h.entity:FindFirstChildOfClass("Humanoid")
-			local b = h.entity and h.entity:FindFirstChild("HumanoidRootPart")
+			local C = h._humanoidCache or (h.entity and h.entity:FindFirstChildOfClass("Humanoid"))
+			local b = h._rootCache or (h.entity and h.entity:FindFirstChild("HumanoidRootPart"))
 			local d = b and b.Position
 			if not Q.enable then
 				return h:visible(false)
@@ -87849,21 +87987,24 @@ condition3 = function(...)
 		local v4569 = Vector2.new(p1304 + 2, p1305 + 2)
 		local v4570 = Vector2.new(p1302, p1303)
 		local v4571 = Vector2.new(p1304, p1305)
-		p1301.outline.Position = v4568
-		p1301.outline.Size = v4569
-		p1301.bg.Position = v4570
-		p1301.bg.Size = v4571
+		if p1301.outline.Position ~= v4568 then p1301.outline.Position = v4568 end
+		if p1301.outline.Size ~= v4569 then p1301.outline.Size = v4569 end
+		if p1301.bg.Position ~= v4570 then p1301.bg.Position = v4570 end
+		if p1301.bg.Size ~= v4571 then p1301.bg.Size = v4571 end
 		if p1307 then
 			local v4572 = math.max(math.floor(p1305 * v4567), 0)
-			p1301.fill.Position = Vector2.new(p1302, p1303 + p1305 - v4572)
-			p1301.fill.Size = Vector2.new(p1304, v4572)
+			local fillPosition = Vector2.new(p1302, p1303 + p1305 - v4572)
+			local fillSize = Vector2.new(p1304, v4572)
+			if p1301.fill.Position ~= fillPosition then p1301.fill.Position = fillPosition end
+			if p1301.fill.Size ~= fillSize then p1301.fill.Size = fillSize end
 		else
 			local v4573 = math.max(math.floor(p1304 * v4567), 0)
-			p1301.fill.Position = v4570
-			p1301.fill.Size = Vector2.new(v4573, p1305)
+			local fillSize = Vector2.new(v4573, p1305)
+			if p1301.fill.Position ~= v4570 then p1301.fill.Position = v4570 end
+			if p1301.fill.Size ~= fillSize then p1301.fill.Size = fillSize end
 		end
 		if p1308 then
-			p1301.fill.Color = p1308
+			if p1301.fill.Color ~= p1308 then p1301.fill.Color = p1308 end
 		end
 		if p1309 then
 			local v4574 = #p1309 + 1
@@ -87877,12 +88018,16 @@ condition3 = function(...)
 				end
 				if p1307 then
 					local v4577 = p1303 + math.floor(p1305 * (v4575 / v4574))
-					v4576.From = Vector2.new(p1302, v4577)
-					v4576.To = Vector2.new(p1302 + p1304, v4577) -- FIX: separator endpoint was discarded, leaving vertical-bar separators malformed
+					local from = Vector2.new(p1302, v4577)
+					local to = Vector2.new(p1302 + p1304, v4577) -- FIX: separator endpoint was discarded, leaving vertical-bar separators malformed
+					if v4576.From ~= from then v4576.From = from end
+					if v4576.To ~= to then v4576.To = to end
 				else
 					local v4578 = p1302 + math.floor(p1304 * (v4575 / v4574))
-					v4576.From = Vector2.new(v4578, p1303)
-					v4576.To = Vector2.new(v4578, p1303 + p1305)
+					local from = Vector2.new(v4578, p1303)
+					local to = Vector2.new(v4578, p1303 + p1305)
+					if v4576.From ~= from then v4576.From = from end
+					if v4576.To ~= to then v4576.To = to end
 				end
 			end
 		end
@@ -87896,7 +88041,7 @@ condition3 = function(...)
 		else
 			v4579 = p1311
 		end
-		outline.Visible = v4579
+		if outline.Visible ~= v4579 then outline.Visible = v4579 end
 		local bg = p1310.bg
 		local v4580
 		if p1311 then
@@ -87904,8 +88049,8 @@ condition3 = function(...)
 		else
 			v4580 = p1311
 		end
-		bg.Visible = v4580
-		p1310.fill.Visible = p1311
+		if bg.Visible ~= v4580 then bg.Visible = v4580 end
+		if p1310.fill.Visible ~= p1311 then p1310.fill.Visible = p1311 end
 		if p1312 then
 			local _ = next
 			local v4581 = nil
@@ -87915,31 +88060,31 @@ condition3 = function(...)
 				if v4581 == nil then
 					break
 				end
-				v4582.Visible = p1311
+				if v4582.Visible ~= p1311 then v4582.Visible = p1311 end
 			end
 		end
 	end
 
 	function t4679.setBoxVisible(p1315, p1316, p1317)
-		p1315.outer.Visible = p1316
-		p1315.inner.Visible = p1316
+		if p1315.outer.Visible ~= p1316 then p1315.outer.Visible = p1316 end
+		if p1315.inner.Visible ~= p1316 then p1315.inner.Visible = p1316 end
 		if p1315.bg then
 			local bg2 = p1315.bg
 			if p1316 then
 				p1316 = not (p1317 == false)
 			end
-			bg2.Visible = p1316
+			if bg2.Visible ~= p1316 then bg2.Visible = p1316 end
 		end
 	end
 
 	function t4679.updateBox(p1318, p1319, p1320)
-		p1318.outer.Position = p1319
-		p1318.outer.Size = p1320
-		p1318.inner.Position = p1319
-		p1318.inner.Size = p1320
+		if p1318.outer.Position ~= p1319 then p1318.outer.Position = p1319 end
+		if p1318.outer.Size ~= p1320 then p1318.outer.Size = p1320 end
+		if p1318.inner.Position ~= p1319 then p1318.inner.Position = p1319 end
+		if p1318.inner.Size ~= p1320 then p1318.inner.Size = p1320 end
 		if p1318.bg then
-			p1318.bg.Position = p1319
-			p1318.bg.Size = p1320
+			if p1318.bg.Position ~= p1319 then p1318.bg.Position = p1319 end
+			if p1318.bg.Size ~= p1320 then p1318.bg.Size = p1320 end
 		end
 	end
 
@@ -88600,10 +88745,10 @@ condition3 = function(p1352, _, _, _)
 				return h:hide()
 			end
 			local d = os.clock()
-			if d - C._cacheTime > 0.5 then
+			if d - C._cacheTime > 0.1 then
 				C._cacheTime = d
 				C._splitUpdates = s.expectToggleValue("ESPSplitUpdates") == true
-				C._splitFrames = s.expectOptionValue("ESPSplitFrames") or 4
+				C._splitFrames = math.clamp(tonumber(s.expectOptionValue("ESPSplitFrames")) or 4, 1, 64)
 				if not C._splitUpdates then
 					local s = S()
 					C._autoSplitActive = s > b
@@ -88613,6 +88758,12 @@ condition3 = function(p1352, _, _, _)
 			end
 			local S = C._splitUpdates or C._autoSplitActive
 			local s = C._splitUpdates and C._splitFrames or O
+			if h._splitEnabled ~= S or h._splitFrameCount ~= s then
+				h._splitEnabled = S
+				h._splitFrameCount = s
+				h.part = 1
+				h.count = 0
+			end
 			local O = workspace.CurrentCamera
 			local C, b = 0, 0
 			if O then
@@ -88666,6 +88817,19 @@ condition3 = function(p1352, _, _, _)
 		local O = h[1]
 		local S = h[0]
 		local Z = h[2]
+		local function buildObject(object, camera, viewportX, viewportY)
+			local objectData = Z(object)
+			if not objectData.elements then
+				return
+			end
+			if camera and O(objectData, camera, viewportX, viewportY) then
+				if objectData.hideAll then
+					objectData:hideAll()
+				end
+				return
+			end
+			objectData:build()
+		end
 		return function(h)
 			if not S.idToggleValue(h.identifier, "Enable") then
 				return
@@ -88674,17 +88838,34 @@ condition3 = function(p1352, _, _, _)
 			local C = S and S.ViewportSize
 			local s = C and C.X or 0
 			local V = C and C.Y or 0
-			for C, C in next, h:data() do
-				local h = Z(C)
-				if h.elements then
-					if S and O(h, S, s, V) then
-						if h.hideAll then
-							h:hideAll()
-						end
-						continue
+			local objects = h:data()
+			local splitEnabled = v4632._splitUpdates or v4632._autoSplitActive
+			local splitFrames = v4632._splitUpdates and v4632._splitFrames or 4
+			if h._buildSplitEnabled ~= splitEnabled or h._buildSplitFrameCount ~= splitFrames then
+				h._buildSplitEnabled = splitEnabled
+				h._buildSplitFrameCount = splitFrames
+				h.buildPart = 1
+			end
+			if splitEnabled then
+				local objectCount = #objects
+				local objectsPerFrame = math.ceil(objectCount / splitFrames)
+				local firstObject = (h.buildPart - 1) * objectsPerFrame + 1
+				local lastObject = math.min(h.buildPart * objectsPerFrame, objectCount)
+				for index = firstObject, lastObject do
+					local object = objects[index]
+					if object then
+						buildObject(object, S, s, V)
 					end
-					h:build()
 				end
+				h.buildPart = h.buildPart + 1
+				if h.buildPart > splitFrames then
+					h.buildPart = 1
+				end
+			else
+				for _, object in next, objects do
+					buildObject(object, S, s, V)
+				end
+				h.buildPart = 1
 			end
 		end
 	end)({[0]=c0,[1]=c1,[2]=c2})
@@ -88725,6 +88906,7 @@ condition3 = function(p1352, _, _, _)
 	function v4632.new(p1361)
 		local v4647 = setmetatable(v4631.new(), v4632)
 		v4647.part = 1
+		v4647.buildPart = 1
 		v4647.count = 0
 		v4647.warned = false
 		v4647.updated = true
@@ -107460,6 +107642,13 @@ condition3 = function(p1803, _, _, _)
 			Callback = v6028.visualizations
 		}
 		f2176(p1805, "EnableVisualizations", t5801)
+		local f2176 = p1805.AddToggle
+		local t5801 = {
+			Text = "Input Simulation",
+			Default = false,
+			Tooltip = "Simulates keyboard and mouse input for auto-defense overlays."
+		}
+		f2176(p1805, "EnableSimulation", t5801)
 		local f2177 = p1805.AddToggle
 		local t5802 = {
 			Text = "Roll Fallback",
