@@ -1,3 +1,12 @@
+if not LPH_OBFUSCATED then
+	function LPH_ATTRIBUTES(...)
+	end
+	function ENCRYPT(...)
+	end
+	function VM(...)
+	end
+end
+
 local v1 = "?"
 local v2 = v1
 loadstring2 = os.clock()
@@ -94389,7 +94398,7 @@ condition3 = function(p1462, _, _, _)
 				p1475.Material = Enum.Material.Plastic
 			end
 
-			f1729(f1730)
+			pcall(f1730)
 		end
 
 		v5004:mark(workspace.DescendantAdded:Connect(f1728))
