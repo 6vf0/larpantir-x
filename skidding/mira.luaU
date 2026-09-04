@@ -1,4 +1,11 @@
+--[[
+    6/20/2026
+    Mira.luau
 
+    Authors:
+        @pinkcat (the biggest skid of deep comm after adam)
+
+]]
 
 local MODULES = {}
 local CACHE = {}

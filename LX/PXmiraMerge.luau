@@ -82274,6 +82274,12 @@ condition3 = function(p1182, _, _, _)
 	local players50 = game:GetService("Players")
 	local replicatedStorage18 = game:GetService("ReplicatedStorage")
 	local Action410 = Enum.AnimationPriority.Action4
+	local mira_intensity_keys = {
+		["Ultimate Breaker"] = "ExpApBreakerUltimateIntensity",
+		["Fade Time Flood"] = "ExpApBreakerFadeTimeIntensity",
+		["Stop + Replay"] = "ExpApBreakerStopReplayIntensity",
+		["Mutate"] = "ExpApBreakerMutateIntensity",
+	}
 	local t4562 = {
 		"rbxassetid://9149348937",
 		"rbxassetid://10880473795",
@@ -82618,7 +82624,15 @@ condition3 = function(p1182, _, _, _)
 			if v4118 == 0 then
 				return
 			end
-			local LarpantirX_ApBreakerIntensity = shared.LarpantirX_ApBreakerIntensity
+			local LarpantirX_ApBreakerIntensity
+			local current_method = v4085.expectOptionValue("ApBreakerMethod")
+			local mira_intensity_key = mira_intensity_keys[current_method]
+			if mira_intensity_key then
+				LarpantirX_ApBreakerIntensity = v4085.expectOptionValue(mira_intensity_key)
+			end
+			if not LarpantirX_ApBreakerIntensity then
+				LarpantirX_ApBreakerIntensity = shared.LarpantirX_ApBreakerIntensity
+			end
 			if not LarpantirX_ApBreakerIntensity then
 				LarpantirX_ApBreakerIntensity = v4085.expectOptionValue("ApBreakerIntensity")
 			end
@@ -82863,6 +82877,10 @@ condition3 = function(p1182, _, _, _)
 		["Method 2"] = f1257,
 		["Method 3"] = f1293,
 		["Combined Flood + Priority"] = f1293,
+		["Ultimate Breaker"] = f1293,
+		["Fade Time Flood"] = f1266,
+		["Stop + Replay"] = f1257,
+		["Mutate"] = f1279,
 	}
 
 	local function f1296()
