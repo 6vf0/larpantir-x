@@ -82290,6 +82290,7 @@ condition3 = function(p1182, _, _, _)
 	}
 	local v4089 = Random.new(os.clock() * 1000)
 	local AP_BREAKER_MAX_ANIMATIONS_PER_SECOND = 250 -- FIX: hard ceiling across every AP Breaker method
+	local replicate_signal = getfenv().replicatesignal
 	local t4560 = {}
 	local v4084 = 1
 	local v4083 = 0
@@ -82460,7 +82461,7 @@ condition3 = function(p1182, _, _, _)
 	local v4097 = 500
 	local v4098 = 5
 
-	local function f1266(p1186)
+	local function f1266(p1186, use_replicate_signal)
 		local f1267, v4099, v4100
 		if not p1186 then
 			local function f1268()
@@ -82672,6 +82673,9 @@ condition3 = function(p1182, _, _, _)
 						break
 					end
 					v4125:Play(9999999, (v4089:NextNumber() + 0.5) * 2.86, (v4089:NextNumber(1, 9)))
+					if use_replicate_signal and type(replicate_signal) == "function" then
+						pcall(replicate_signal, FindFirstChildOfClass36.AnimationPlayed, v4125)
+					end
 					v4104 = v4104 + 1
 					local v4126 = v4104
 					local t4574 = { v4123 + 0.05, v4125 }
@@ -82711,7 +82715,7 @@ condition3 = function(p1182, _, _, _)
 
 	local v4128 = 10
 
-	local function f1279(p1190)
+	local function f1279(p1190, use_replicate_signal)
 		local f1280, f1281, pcall12, f1282
 		if not p1190 then
 			local function f1283()
@@ -82814,6 +82818,9 @@ condition3 = function(p1182, _, _, _)
 
 					if f1255(pcall14) then
 						pcall(f1290)
+						if use_replicate_signal and type(replicate_signal) == "function" then
+							pcall(replicate_signal, pcall13.AnimationPlayed, v4144)
+						end
 					end
 					v4132 = v4132 + 1
 					local v4145 = v4132
@@ -82853,6 +82860,31 @@ condition3 = function(p1182, _, _, _)
 			end
 			return f1294
 		end
+		local v4147 = f1266(p1192, true)
+		local v4148 = f1257(p1192)
+		local v4149 = f1279(p1192, true)
+
+		local function f1295()
+			if v4147 then
+				pcall(v4147)
+			end
+			if v4148 then
+				pcall(v4148)
+			end
+			if v4149 then
+				pcall(v4149)
+			end
+		end
+
+		return f1295
+	end
+
+	local function f1294(p1192)
+		if not p1192 then
+			local function f1294()
+			end
+			return f1294
+		end
 		local v4147 = f1266(p1192)
 		local v4148 = f1257(p1192)
 		local v4149 = f1279(p1192)
@@ -82876,8 +82908,9 @@ condition3 = function(p1182, _, _, _)
 		["Method 1"] = f1266,
 		["Method 2"] = f1257,
 		["Method 3"] = f1293,
-		["Combined Flood + Priority"] = f1293,
-		["Ultimate Breaker"] = f1293,
+		["Method 4"] = f1294,
+		["Combined Flood + Priority"] = f1294,
+		["Ultimate Breaker"] = f1294,
 		["Fade Time Flood"] = f1266,
 		["Stop + Replay"] = f1257,
 		["Mutate"] = f1279,
@@ -104227,6 +104260,7 @@ condition3 = function(p1743, _, _, _)
 			["Method 1"] = true,
 			["Method 2"] = true,
 			["Method 3"] = true,
+			["Method 4"] = true,
 			["Combined Flood + Priority"] = true,
 		}
 		local function update_legacy_intensity_visibility(value)
@@ -104235,7 +104269,7 @@ condition3 = function(p1743, _, _, _)
 			end
 		end
 		local t5520 = {
-			"Method 1", "Method 2", "Method 3",
+			"Method 1", "Method 2", "Method 3", "Method 4",
 			"Combined Flood + Priority",
 			"Ultimate Breaker", "Fade Time Flood", "Stop + Replay", "Mutate"
 		}
