@@ -255,7 +255,7 @@
 			Tooltip = "How frequently the feature is applied.",
 			Default = 250,
 			Min = 1,
-			Max = 250, -- FIX: keep the GUI limit aligned with the shared 250 anim/s safety cap
+			Max = 250,
 			Suffix = " anim/s",
 			Rounding = 0
 		}
@@ -413,6 +413,27 @@
 
 	function t5487.initCharacterMiscSection(p1752)
 		local AddToggle71 = p1752.AddToggle
+		local restrictedPlaceId = 6832944305
+		local function enforceRestrictedMovement(p1753)
+			if p1753 ~= true or game.PlaceId ~= restrictedPlaceId then
+				return
+			end
+			for _, toggleName in ipairs({ "Speedhack", "Flight", "NoClip" }) do
+				local toggle = Toggles and Toggles[toggleName]
+				if toggle and toggle.Value then
+					toggle:SetValue(false)
+				end
+			end
+		end
+		local restrictedMovementToggle = AddToggle71(p1752, "DisableMovementExploitsInPlace", {
+			Text = "Chime Safe Mode",
+			Tooltip = "In place 6832944305, disables Speed, Flight, and No Clip.",
+			Default = true,
+			Callback = enforceRestrictedMovement
+		})
+		if restrictedMovementToggle and restrictedMovementToggle.Value then
+			enforceRestrictedMovement(true)
+		end
 		local t5544 = {
 			Text = "Tween To Back",
 			Tooltip = "Auto-follows the nearest valid target.",
