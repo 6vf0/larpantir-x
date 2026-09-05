@@ -1,3 +1,4 @@
+	local restrictedMovementPlaceId = 6832944305
 	local Configuration = p1483("Utility/Configuration")
 	local Maid = p1483("Utility/Maid")
 	local OriginalStoreManager = p1483("Utility/OriginalStoreManager")
@@ -26,6 +27,10 @@
 		Heartbeat = nil
 		local v5095 = nil
 		local v5096 = Vector3.new(10000000000, 10000000000, 10000000000)
+		local function isRestrictedMovementPlace()
+			return game.PlaceId == restrictedMovementPlaceId
+				and Configuration.expectToggleValue("DisableMovementExploitsInPlace") == true
+		end
 
 		local function f1735(p1484)
 			if v5095 and v5095.Parent == p1484 then
@@ -345,6 +350,21 @@
 		end
 
 		local function f1747(p1496)
+			local restrictedMovement = isRestrictedMovementPlace()
+			if restrictedMovement then
+				if Toggles and Toggles.Speedhack and Toggles.Speedhack.Value then
+					Toggles.Speedhack:SetValue(false)
+				end
+				if Toggles and Toggles.Flight and Toggles.Flight.Value then
+					Toggles.Flight:SetValue(false)
+				end
+				if Toggles and Toggles.NoClip and Toggles.NoClip.Value then
+					Toggles.NoClip:SetValue(false)
+				end
+				f1736()
+				mark33:restore()
+				mark34:restore()
+			end
 			local Character51 = players63.LocalPlayer.Character
 			if not Character51 then
 				return
@@ -372,7 +392,7 @@
 			if t4913["Max Momentum"] then
 				f1744()
 			end
-			if v5092.active or Configuration.expectToggleValue("NoClip") then
+			if not restrictedMovement and (v5092.active or Configuration.expectToggleValue("NoClip")) then
 				f1738(Character51, humanoidRootPart69)
 			else
 				mark33:restore()
@@ -381,12 +401,12 @@
 			if v5092.active then
 				return
 			end
-			if Configuration.expectToggleValue("Flight") then
+			if not restrictedMovement and Configuration.expectToggleValue("Flight") then
 				f1737(humanoidRootPart69, humanoid11, Character51)
 			else
 				f1736()
 			end
-			if Configuration.expectToggleValue("Speedhack") then
+			if not restrictedMovement and Configuration.expectToggleValue("Speedhack") then
 				f1741(humanoidRootPart69, humanoid11)
 			end
 			if Configuration.expectToggleValue("CFrameSpeed") then
