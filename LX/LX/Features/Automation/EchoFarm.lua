@@ -367,7 +367,7 @@
 				return
 			end
 			local t858 = {
-				title = ".gg/palantirdw",
+				title = ".gg/larp",
 				color = 16777215,
 				description = "**Larpantir X Echo Farm**\n" ..
 					"**Cycles :** " ..
@@ -375,7 +375,7 @@
 							"\n" .. "**Currently doing :** " .. tostring(p408)
 			}
 			local t859 = {
-				text = ".gg/palantirdw • if you wish to buy the product open a ticket :)"
+				text = ".gg/larp	 • if you wish to buy the product open a ticket :)"
 			}
 			t858.footer = t859
 			local _ = pcall

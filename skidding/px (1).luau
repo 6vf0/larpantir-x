@@ -62,7 +62,8 @@ local function f4_gen()
 		local number17 = l_fastload_enabled2 % 32
 		local number18 = floor(condition3 / 2 ^ (13 - (l_fastload_enabled2 - number17) / 32)) % 4294967296 / 2 ^ number17
 		local number19 = floor(number18 % 1 * 4294967296) + floor(number18)
-		local number20 = number19 % 65536
+		local
+		number20 = number19 % 65536
 		local number21 = (number19 - number20) / 65536
 		local number22 = number20 % 256
 		local number23 = number21 % 256
