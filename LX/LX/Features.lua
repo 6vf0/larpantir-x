@@ -1,17 +1,13 @@
 	local t4598 = {}
-	local v4200 = p1196("Features/Game/AnimationVisualizer")
 	local v4201 = p1196("Game/AntiAFK")
 	local v4202 = p1196("Features/Combat/AutoAssassinate")
-	local v4203 = p1196("Features/Automation/AutoLoot")
 	local v4204 = p1196("Features/Game/DepthsEscape")
 	local v4205 = p1196("Features/Automation/CharismaFarm")
 	local v4206 = p1196("Features/Automation/ChimeFarm")
 	local v4207 = p1196("Features/Combat/Defense")
 	local v4208 = p1196("Features/Exploits/Exploits")
-	local v4209 = p1196("Features/Automation/FishFarm")
 	local v4210 = p1196("Features/Automation/InteligenceFarm")
 	local Logger = p1196("Utility/Logger")
-	local v4212 = p1196("Features/Automation/LootAllNoCD")
 	local v4213 = p1196("Features/Game/MantraSilentAim")
 	local v4214 = p1196("Features/Game/Monitoring")
 	local v4215 = p1196("Features/Game/Movement")
@@ -51,10 +47,7 @@
 		f1307("CharismaFarm", v4205.init)
 		f1307("ChimeFarm", v4206.init)
 		f1307("IntelligenceFarm", v4210.init)
-		f1307("FishFarm", v4209.init)
 		f1307("Teleport", v4224.init)
-		f1307("AutoLoot", v4203.init)
-		f1307("LootAllNoCD", v4212.init)
 		f1307("AntiAFK", v4201.init)
 		f1307("MantraSilentAim", v4213.init)
 		f1307("ParryEffects", v4218.init)
@@ -64,19 +57,12 @@
 		f1307("DepthsEscape", v4204.init)
 		f1307("Optimizations", v4216.init)
 		f1307("SpikeReporter", v4222.init)
-		if not (armorshield and armorshield.current_role ~= "builder") then
-			f1307("AnimationVisualizer", v4200.init)
-		end
 		Logger.warn("Features initialized.")
 	end
 
 	function t4598.detach()
-		if not (armorshield and armorshield.current_role ~= "builder") then
-			v4200.detach()
-		end
 		v4224.detach()
 		v4201.detach()
-		v4209.detach()
 		v4207.detach()
 		v4205.detach()
 		v4206.detach()
@@ -88,8 +74,6 @@
 		v4214.detach()
 		v4208.detach()
 		v4225.detach()
-		v4203.detach()
-		v4212.detach()
 		v4213.detach()
 		v4218.detach()
 		v4220.detach()

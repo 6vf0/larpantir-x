@@ -80340,9 +80340,6 @@ __bundle_register("Features/Combat/Objects/AnimatorDefender", function(p1154, _,
 			return
 		end
 		v3929 = v3976
-		local v3977
-		v3977 = Configuration.expectToggleValue("ShowAnimationVisualizer") == true
-		v3930 = v3977
 		local v3978
 		v3978 = Configuration.expectToggleValue("AntiExploitAnimations") == true
 		v3931 = v3978
@@ -83013,19 +83010,15 @@ __bundle_register("Features/Game/MantraSilentAim", function(p1194, _, _, _)
 end)
 __bundle_register("Features", function(p1196, _, _, _)
 	local t4598 = {}
-	local v4200 = p1196("Features/Game/AnimationVisualizer")
 	local v4201 = p1196("Game/AntiAFK")
 	local v4202 = p1196("Features/Combat/AutoAssassinate")
-	local v4203 = p1196("Features/Automation/AutoLoot")
 	local v4204 = p1196("Features/Game/DepthsEscape")
 	local v4205 = p1196("Features/Automation/CharismaFarm")
 	local v4206 = p1196("Features/Automation/ChimeFarm")
 	local v4207 = p1196("Features/Combat/Defense")
 	local v4208 = p1196("Features/Exploits/Exploits")
-	local v4209 = p1196("Features/Automation/FishFarm")
 	local v4210 = p1196("Features/Automation/InteligenceFarm")
 	local Logger = p1196("Utility/Logger")
-	local v4212 = p1196("Features/Automation/LootAllNoCD")
 	local v4213 = p1196("Features/Game/MantraSilentAim")
 	local v4214 = p1196("Features/Game/Monitoring")
 	local v4215 = p1196("Features/Game/Movement")
@@ -83065,10 +83058,7 @@ __bundle_register("Features", function(p1196, _, _, _)
 		f1307("CharismaFarm", v4205.init)
 		f1307("ChimeFarm", v4206.init)
 		f1307("IntelligenceFarm", v4210.init)
-		f1307("FishFarm", v4209.init)
 		f1307("Teleport", v4224.init)
-		f1307("AutoLoot", v4203.init)
-		f1307("LootAllNoCD", v4212.init)
 		f1307("AntiAFK", v4201.init)
 		f1307("MantraSilentAim", v4213.init)
 		f1307("ParryEffects", v4218.init)
@@ -83078,19 +83068,12 @@ __bundle_register("Features", function(p1196, _, _, _)
 		f1307("DepthsEscape", v4204.init)
 		f1307("Optimizations", v4216.init)
 		f1307("SpikeReporter", v4222.init)
-		if not (armorshield and armorshield.current_role ~= "builder") then
-			f1307("AnimationVisualizer", v4200.init)
-		end
 		Logger.warn("Features initialized.")
 	end
 
 	function t4598.detach()
-		if not (armorshield and armorshield.current_role ~= "builder") then
-			v4200.detach()
-		end
 		v4224.detach()
 		v4201.detach()
-		v4209.detach()
 		v4207.detach()
 		v4205.detach()
 		v4206.detach()
@@ -83102,8 +83085,6 @@ __bundle_register("Features", function(p1196, _, _, _)
 		v4214.detach()
 		v4208.detach()
 		v4225.detach()
-		v4203.detach()
-		v4212.detach()
 		v4213.detach()
 		v4218.detach()
 		v4220.detach()
@@ -93793,6 +93774,9 @@ __bundle_register("Features/Game/Optimizations", function(p1462, _, _, _)
 		if f1649("True FPS Boost") then
 			f1684()
 		end
+		if f1649("No Animated Sea") then
+			pcall(v5002.install)
+		end
 	end
 
 	function t4865.restoreOptimizeGameSelection()
@@ -93840,6 +93824,9 @@ __bundle_register("Features/Game/Optimizations", function(p1462, _, _, _)
 		end
 		if f1649("True FPS Boost") then
 			f1684()
+		end
+		if f1649("No Animated Sea") then
+			pcall(v5002.install)
 		end
 		if f1649("Reduce Heavy Effects") then
 			local function f1714()

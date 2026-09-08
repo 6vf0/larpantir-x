@@ -76,9 +76,6 @@
 			return
 		end
 		v3929 = v3976
-		local v3977
-		v3977 = Configuration.expectToggleValue("ShowAnimationVisualizer") == true
-		v3930 = v3977
 		local v3978
 		v3978 = Configuration.expectToggleValue("AntiExploitAnimations") == true
 		v3931 = v3978

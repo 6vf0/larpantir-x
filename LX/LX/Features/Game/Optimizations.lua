@@ -888,6 +888,9 @@
 		if f1649("True FPS Boost") then
 			f1684()
 		end
+		if f1649("No Animated Sea") then
+			pcall(v5002.install)
+		end
 	end
 
 	function t4865.restoreOptimizeGameSelection()
@@ -935,6 +938,9 @@
 		end
 		if f1649("True FPS Boost") then
 			f1684()
+		end
+		if f1649("No Animated Sea") then
+			pcall(v5002.install)
 		end
 		if f1649("Reduce Heavy Effects") then
 			local function f1714()
