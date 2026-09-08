@@ -1588,10 +1588,11 @@
 		local C = h[3]
 		local s = h[4]
 		local lastESPUpdate = 0
+		local clock = os.clock
 		return function()
 			if O.expectToggleValue("ESPLimitUpdates") then
 				local refreshRate = O.expectOptionValue("ESPRefreshRate") or 30
-				local now = os.clock()
+				local now = clock()
 				if now - lastESPUpdate < 1 / refreshRate then
 					return
 				end
@@ -1605,27 +1606,29 @@
 	end)(0, 0.03333333333333333, t4607, v4230, 0)
 	local v4374 = (function(c0,c1,c2,c3)
 		return (function(h)
-		local O = h[1]
-		local S = h[0]
-		local Z = h[2]
-		local C = h[3]
-		return function()
-			local h = os.clock()
-			local C = workspace.CurrentCamera
-			if C then
-				O = C.CFrame
+			local O = h[1]
+			local S = h[0]
+			local Z = h[2]
+			local C = h[3]
+			local clock = os.clock
+			return function()
+				local h = clock()
+				local C = workspace.CurrentCamera
+				if C then
+					O = C.CFrame
+				end
+				Z = h
+				for h, h in next, S do
+					h:build()
+				end
 			end
-			Z = h
-			for h, h in next, S do
-				h:build()
-			end
-		end
 	end)({[0]=c0,[1]=c1,[2]=c2,[3]=c3})
 	end)(t4607, nil, 0, 0.03333333333333333)
 
 	local function f1334(p1215, p1216)
+		local clock = os.clock
 		local function f1335(...)
-			local v4375 = os.clock()
+			local v4375 = clock()
 			p1216(...)
 			local LarpantirX_Perf3 = shared.LarpantirX_Perf
 			if LarpantirX_Perf3 then
@@ -1634,7 +1637,7 @@
 				if not v4377 then
 					v4377 = 0
 				end
-				LarpantirX_Perf3[v4376] = v4377 + (os.clock() - v4375) * 1000
+				LarpantirX_Perf3[v4376] = v4377 + (clock() - v4375) * 1000
 			end
 			local LarpantirX_PerfCount3 = shared.LarpantirX_PerfCount
 			if LarpantirX_PerfCount3 then

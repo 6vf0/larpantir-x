@@ -974,9 +974,7 @@
 
 			task.spawn(f1714)
 		end
-		local v5066 = f1649("Block Anti-Cheat Probes")
-		local v5067 = v5066
-		if v5066 then
+		if f1649("Block Anti-Cheat Probes") then
 			local LocalPlayer53 = game:GetService("Players").LocalPlayer
 
 			local function f1716()

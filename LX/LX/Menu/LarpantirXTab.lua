@@ -3,7 +3,6 @@
 	local v5620 = p1667("GUI/Library")
 	local v5621 = p1667("Utility/Logger")
 	local v5622 = p1667("GUI/SaveManager")
-	local v5623 = p1667("GUI/ThemeEditor")
 	local v5624 = p1667("GUI/ThemeManager")
 
 	function t5250.initCheatSettingsSection(p1668)
@@ -41,14 +40,6 @@
 
 		p1668:AddButton("Unload Cheat", f1875)
 
-		local function f1876()
-			if not v5623.Panel then
-				v5623:Init()
-			end
-			v5623:Toggle()
-		end
-
-		p1668:AddButton("Theme", f1876)
 		p1668:AddDivider()
 		local AddSlider12 = p1668.AddSlider
 		local t5252 = {
@@ -618,8 +609,6 @@
 		if ApplyToTab and ApplyToTab.BoxFrame then
 			ApplyToTab.BoxFrame.Visible = false
 		end
-		v5623:SetLibrary(v5620)
-		v5623:SetThemeManager(v5624)
 		v5622:BuildConfigSection(AddTab5)
 	end
 
